@@ -15,17 +15,20 @@ document.addEventListener('click', event => {
 
 function bindNavigationSwipe() {
   const bar = document.querySelector('.nav');
-  if (!bar || bar.dataset.swipeBound) return;
-  bar.dataset.swipeBound = 'true';
+  if (!bar) return;
+  if (bar.dataset.swipeBound && bar.classList.contains('swiping')) return;
   const buttons = [...bar.querySelectorAll('button[data-page]')];
-  const activeIndex = buttons.findIndex(button => button.dataset.page === state.page);
+  let activeIndex = buttons.findIndex(button => button.dataset.page === state.page);
   bar.style.setProperty('--nav-count', buttons.length);
   bar.style.setProperty('--nav-index', Math.max(0, activeIndex));
   bar.classList.toggle('has-selection', activeIndex >= 0);
   buttons.forEach((button, index) => {
+    button.classList.toggle('active', index === activeIndex);
     if (index === activeIndex) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
+  if (bar.dataset.swipeBound) return;
+  bar.dataset.swipeBound = 'true';
   let gesture = null;
   const preview = index => {
     bar.classList.add('has-selection');
@@ -40,6 +43,7 @@ function bindNavigationSwipe() {
   };
   bar.addEventListener('pointerdown', event => {
     if (gesture || event.isPrimary === false || event.button !== 0) return;
+    activeIndex = buttons.findIndex(button => button.dataset.page === state.page);
     gesture = {id:event.pointerId, type:event.pointerType, x:event.clientX, y:event.clientY, dragging:false, index:activeIndex};
   });
   bar.addEventListener('pointermove', event => {

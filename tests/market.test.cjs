@@ -122,5 +122,8 @@ test('motion system is smooth and respects reduced-motion accessibility',()=>{
  assert.match(css,/\.nav button\.active span\{[^}]*transform:/);
  assert.match(css,/@media\(max-width:430px\)\{\.price-list-item\{grid-template-columns:68px minmax\(0,1fr\) 28px/);
  assert.match(app,/function changeView\(update\)/);
- assert.match(app,/behavior:reducedMotion\(\)\?'auto':'smooth'/);
+ const interfaceCss=fs.readFileSync(path.join(__dirname,'../css/interface.css'),'utf8');
+ assert.match(interfaceCss,/::view-transition-old\(root\),::view-transition-new\(root\)\{animation:none\}/);
+ assert.match(interfaceCss,/view-transition-name:workspace-page/);
+ assert.match(interfaceCss,/@media\(prefers-reduced-motion:reduce\).*workspace-page/);
 });
